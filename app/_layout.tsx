@@ -5,14 +5,23 @@ import {
 } from "@react-navigation/native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { AppProvider } from "@/store/app-store";
+import { AppProvider, useAppStore } from "@/store/app-store";
 import { Colors } from "@/constants/theme";
+import { SplashLoader } from "@/components/ui/splash-loader";
+import Toast from "react-native-toast-message";
 
 function RootNavigator() {
   const scheme = useColorScheme() ?? "light";
   const isDark = scheme === "dark";
   const colors = Colors[isDark ? "dark" : "light"];
+  const { isHydrated } = useAppStore();
+
+  // Show loader while AsyncStorage is being read on first launch
+  if (!isHydrated) {
+    return <SplashLoader />;
+  }
 
   return (
     <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
@@ -49,14 +58,17 @@ function RootNavigator() {
         />
       </Stack>
       <StatusBar style={isDark ? "light" : "dark"} />
+      <Toast />
     </ThemeProvider>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AppProvider>
-      <RootNavigator />
-    </AppProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AppProvider>
+        <RootNavigator />
+      </AppProvider>
+    </GestureHandlerRootView>
   );
 }

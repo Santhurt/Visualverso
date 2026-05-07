@@ -20,6 +20,7 @@ import {
 } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAppStore } from "@/store/app-store";
+import Toast from "react-native-toast-message";
 
 const SHOOT_LABELS = {
   interior: "Interior",
@@ -97,7 +98,7 @@ export default function TemplateDetailScreen() {
         })),
       })),
     });
-    Alert.alert("Plantilla duplicada", `Se creó "Copia de ${template.name}".`);
+    Toast.show({ type: "success", text1: "Plantilla duplicada", text2: `Copia de ${template.name}` });
     router.back();
   }
 
@@ -115,6 +116,7 @@ export default function TemplateDetailScreen() {
             text: "Ocultar",
             onPress: () => {
               toggleTemplateHidden(template.id);
+              Toast.show({ type: "info", text1: "Plantilla ocultada del listado" });
               router.back();
             },
           },
@@ -134,6 +136,7 @@ export default function TemplateDetailScreen() {
           style: "destructive",
           onPress: () => {
             removeTemplate(template.id);
+            Toast.show({ type: "success", text1: "Plantilla eliminada" });
             router.back();
           },
         },

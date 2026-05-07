@@ -29,6 +29,7 @@ import {
   TemplateCategory,
   TemplateItem,
 } from "@/types";
+import Toast from "react-native-toast-message";
 
 function generateId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -175,6 +176,7 @@ export default function NewTemplateScreen() {
         items: cat.items.map((item, j) => ({ ...item, order: j })),
       })),
     });
+    Toast.show({ type: "success", text1: "Plantilla creada", text2: trimmedName });
     router.back();
   }
 
@@ -205,11 +207,13 @@ export default function NewTemplateScreen() {
 
       <KeyboardAvoidingView
         style={styles.kav}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
         >
           {/* Name */}

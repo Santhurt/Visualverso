@@ -19,12 +19,14 @@ import {
   Typography,
   StageColors,
   Radius,
-  Shadows,
 } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAppStore } from "@/store/app-store";
 import { TemplateCard } from "@/components/ui/template-card";
 import { StageBadge } from "@/components/ui/stage-badge";
+import { DateField, TimeField } from "@/components/ui/date-time-field";
+import { localDateString } from "@/lib/date";
+import Toast from "react-native-toast-message";
 import {
   Stage,
   ShootType,
@@ -39,9 +41,6 @@ function generateId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-function getTodayString() {
-  return new Date().toISOString().split("T")[0];
-}
 
 type Step = "details" | "template";
 
@@ -75,7 +74,7 @@ export default function NewEventScreen() {
 
   const [step, setStep] = useState<Step>("details");
   const [name, setName] = useState("");
-  const [date, setDate] = useState(getTodayString());
+  const [date, setDate] = useState(localDateString());
   const [time, setTime] = useState("");
   const [location, setLocation] = useState("");
   const [stage, setStage] = useState<Stage>("preproduction");
@@ -155,6 +154,7 @@ export default function NewEventScreen() {
     };
 
     addEvent(event);
+    Toast.show({ type: "success", text1: "Evento creado", text2: name.trim() });
     router.replace(`/event/${eventId}` as never);
   }
 
@@ -214,7 +214,7 @@ export default function NewEventScreen() {
 
       <KeyboardAvoidingView
         style={styles.kav}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         {step === "details" ? (
           <DetailsStep
@@ -281,6 +281,8 @@ function DetailsStep({
     <ScrollView
       contentContainerStyle={styles.scroll}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets
       showsVerticalScrollIndicator={false}
     >
       {/* Name */}
@@ -305,46 +307,12 @@ function DetailsStep({
       </FormField>
 
       {/* Date and time */}
-      <View style={styles.row}>
-        <View style={{ flex: 2 }}>
-          <FormField label="Fecha *">
-            <TextInput
-              value={date}
-              onChangeText={setDate}
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor={colors.textTertiary}
-              style={[
-                styles.input,
-                {
-                  color: colors.text,
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                },
-              ]}
-              keyboardType="numbers-and-punctuation"
-            />
-          </FormField>
-        </View>
-        <View style={{ flex: 1 }}>
-          <FormField label="Hora">
-            <TextInput
-              value={time}
-              onChangeText={setTime}
-              placeholder="09:00"
-              placeholderTextColor={colors.textTertiary}
-              style={[
-                styles.input,
-                {
-                  color: colors.text,
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                },
-              ]}
-              keyboardType="numbers-and-punctuation"
-            />
-          </FormField>
-        </View>
-      </View>
+      <FormField label="Fecha *">
+        <DateField value={date} onChange={setDate} />
+      </FormField>
+      <FormField label="Hora (opcional)">
+        <TimeField value={time} onChange={setTime} />
+      </FormField>
 
       {/* Location */}
       <FormField label="Locación">
@@ -516,6 +484,9 @@ function TemplateStep({
   return (
     <ScrollView
       contentContainerStyle={styles.scroll}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.templateHint, { color: colors.textSecondary }]}>
@@ -620,7 +591,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.size.base,
     minHeight: 96,
   },
-  row: { flexDirection: "row", gap: Spacing.md },
   optionGroup: { gap: Spacing.sm },
   optionCard: {
     padding: Spacing.base,

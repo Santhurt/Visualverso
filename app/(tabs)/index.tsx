@@ -25,16 +25,7 @@ import { EventCard } from "@/components/ui/event-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StageBadge } from "@/components/ui/stage-badge";
 import { computeEventProgress, ProductionEvent } from "@/types";
-
-function getTodayString() {
-  return new Date().toISOString().split("T")[0];
-}
-
-function getDatePlusDays(days: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().split("T")[0];
-}
+import { localDateString } from "@/lib/date";
 
 export default function HomeScreen() {
   const scheme = useColorScheme() ?? "light";
@@ -42,29 +33,26 @@ export default function HomeScreen() {
   const colors = Colors[isDark ? "dark" : "light"];
   const { state } = useAppStore();
 
-  // Redirect to onboarding if not completed — using Redirect (not router) to avoid
-  // navigating before the Root Layout finishes mounting.
-  if (!state.hasCompletedOnboarding) {
-    return <Redirect href="/onboarding" />;
-  }
+  const today = localDateString();
 
-  const today = getTodayString();
-  const in7Days = getDatePlusDays(7);
-
+  // All hooks must be declared before any conditional return.
   const { todayEvents, upcomingEvents } = useMemo(() => {
     const todayEvts: ProductionEvent[] = [];
     const upcomingEvts: ProductionEvent[] = [];
     for (const ev of state.events) {
       if (ev.startDate === today) todayEvts.push(ev);
-      else if (ev.startDate > today && ev.startDate <= in7Days)
-        upcomingEvts.push(ev);
+      else if (ev.startDate > today) upcomingEvts.push(ev);
     }
     todayEvts.sort((a, b) =>
       (a.startTime ?? "").localeCompare(b.startTime ?? ""),
     );
     upcomingEvts.sort((a, b) => a.startDate.localeCompare(b.startDate));
     return { todayEvents: todayEvts, upcomingEvents: upcomingEvts };
-  }, [state.events, today, in7Days]);
+  }, [state.events, today]);
+
+  if (!state.hasCompletedOnboarding) {
+    return <Redirect href="/onboarding" />;
+  }
 
   const nextEvent = todayEvents[0] ?? upcomingEvents[0] ?? null;
   const hasAnyEvents = todayEvents.length > 0 || upcomingEvents.length > 0;
@@ -157,7 +145,7 @@ export default function HomeScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                Próximos 7 días
+                Próximos eventos
               </Text>
             </View>
             {upcomingEvents.map((ev) => (

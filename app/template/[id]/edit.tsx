@@ -29,6 +29,7 @@ import {
   TemplateCategory,
   TemplateItem,
 } from "@/types";
+import Toast from "react-native-toast-message";
 
 function generateId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -41,21 +42,18 @@ export default function EditTemplateScreen() {
   const colors = Colors[isDark ? "dark" : "light"];
   const { state, updateTemplate } = useAppStore();
 
-  const templateMaybe = state.templates.find((t) => t.id === id);
-  if (!templateMaybe) return null;
-  const template = templateMaybe;
+  const template = state.templates.find((t) => t.id === id);
 
-  const [name, setName] = useState(template.name);
-  const [description, setDescription] = useState(template.description ?? "");
-  const [shootType, setShootType] = useState<ShootType>(template.shootType);
-  const [lightCond, setLightCond] = useState<LightCondition>(
-    template.lightCondition,
-  );
-  const [categories, setCategories] = useState<TemplateCategory[]>(
-    template.categories,
-  );
+  // All hooks must be declared before any conditional return.
+  const [name, setName] = useState(template?.name ?? "");
+  const [description, setDescription] = useState(template?.description ?? "");
+  const [shootType, setShootType] = useState<ShootType>(template?.shootType ?? "interior");
+  const [lightCond, setLightCond] = useState<LightCondition>(template?.lightCondition ?? "controlled");
+  const [categories, setCategories] = useState<TemplateCategory[]>(template?.categories ?? []);
   const [newCatName, setNewCatName] = useState("");
   const [nameError, setNameError] = useState("");
+
+  if (!template) return null;
 
   function addCategory(catName: string) {
     const trimmed = catName.trim();
@@ -138,22 +136,23 @@ export default function EditTemplateScreen() {
       return;
     }
     updateTemplate({
-      id: template.id,
+      id: template!.id,
       name: trimmedName,
       description: description.trim() || null,
       shootType,
       lightCondition: lightCond,
-      isPredefined: template.isPredefined,
-      isHidden: template.isHidden,
-      createdAt: template.createdAt,
+      isPredefined: template!.isPredefined,
+      isHidden: template!.isHidden,
+      createdAt: template!.createdAt,
       updatedAt: Date.now(),
       categories: categories.map((cat, i) => ({
         ...cat,
-        templateId: template.id,
+        templateId: template!.id,
         order: i,
         items: cat.items.map((item, j) => ({ ...item, order: j })),
       })),
     });
+    Toast.show({ type: "success", text1: "Plantilla actualizada" });
     router.back();
   }
 
@@ -184,11 +183,13 @@ export default function EditTemplateScreen() {
 
       <KeyboardAvoidingView
         style={styles.kav}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.formField}>

@@ -23,6 +23,7 @@ import {
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAppStore } from "@/store/app-store";
 import { StageBadge } from "@/components/ui/stage-badge";
+import Toast from "react-native-toast-message";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { computeEventProgress } from "@/types";
 
@@ -90,6 +91,7 @@ export default function EventDetailScreen() {
           style: "destructive",
           onPress: () => {
             removeEvent(ev.id);
+            Toast.show({ type: "success", text1: "Evento eliminado" });
             router.replace("/(tabs)" as never);
           },
         },

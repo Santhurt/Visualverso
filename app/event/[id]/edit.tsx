@@ -22,7 +22,9 @@ import {
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAppStore } from "@/store/app-store";
 import { StageBadge } from "@/components/ui/stage-badge";
+import { DateField, TimeField } from "@/components/ui/date-time-field";
 import { Stage, ShootType, LightCondition } from "@/types";
+import Toast from "react-native-toast-message";
 
 const STAGE_OPTIONS: { key: Stage; label: string }[] = [
   { key: "preproduction", label: "Preproducción" },
@@ -49,21 +51,20 @@ export default function EditEventScreen() {
   const colors = Colors[isDark ? "dark" : "light"];
   const { state, updateEvent } = useAppStore();
 
-  const eventMaybe = state.events.find((e) => e.id === id);
-  if (!eventMaybe) return null;
-  const event = eventMaybe;
+  const event = state.events.find((e) => e.id === id);
 
-  const [name, setName] = useState(event.name);
-  const [date, setDate] = useState(event.startDate);
-  const [time, setTime] = useState(event.startTime ?? "");
-  const [location, setLocation] = useState(event.location ?? "");
-  const [stage, setStage] = useState<Stage>(event.stage);
-  const [shootType, setShootType] = useState<ShootType>(event.shootType);
-  const [lightCond, setLightCond] = useState<LightCondition>(
-    event.lightCondition,
-  );
-  const [notes, setNotes] = useState(event.notes ?? "");
+  // All hooks must be declared before any conditional return.
+  const [name, setName] = useState(event?.name ?? "");
+  const [date, setDate] = useState(event?.startDate ?? "");
+  const [time, setTime] = useState(event?.startTime ?? "");
+  const [location, setLocation] = useState(event?.location ?? "");
+  const [stage, setStage] = useState<Stage>(event?.stage ?? "preproduction");
+  const [shootType, setShootType] = useState<ShootType>(event?.shootType ?? "interior");
+  const [lightCond, setLightCond] = useState<LightCondition>(event?.lightCondition ?? "controlled");
+  const [notes, setNotes] = useState(event?.notes ?? "");
   const [nameError, setNameError] = useState("");
+
+  if (!event) return null;
 
   function handleSave() {
     if (!name.trim()) {
@@ -71,21 +72,22 @@ export default function EditEventScreen() {
       return;
     }
     updateEvent({
-      id: event.id,
+      id: event!.id,
       name: name.trim(),
       startDate: date,
       startTime: time.trim() || null,
-      endDate: event.endDate,
+      endDate: event!.endDate,
       location: location.trim() || null,
       shootType,
       lightCondition: lightCond,
       stage,
-      templateId: event.templateId,
+      templateId: event!.templateId,
       notes: notes.trim() || null,
-      checklist: event.checklist,
-      createdAt: event.createdAt,
+      checklist: event!.checklist,
+      createdAt: event!.createdAt,
       updatedAt: Date.now(),
     });
+    Toast.show({ type: "success", text1: "Cambios guardados" });
     router.back();
   }
 
@@ -116,11 +118,13 @@ export default function EditEventScreen() {
 
       <KeyboardAvoidingView
         style={styles.kav}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
         >
           {/* Template locked notice */}
@@ -174,49 +178,13 @@ export default function EditEventScreen() {
           </View>
 
           {/* Date + time */}
-          <View style={styles.row}>
-            <View style={{ flex: 2 }}>
-              <View style={styles.formField}>
-                <Text style={[styles.label, { color: colors.text }]}>
-                  Fecha *
-                </Text>
-                <TextInput
-                  value={date}
-                  onChangeText={setDate}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={colors.textTertiary}
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.text,
-                      backgroundColor: colors.surface,
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  keyboardType="numbers-and-punctuation"
-                />
-              </View>
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={styles.formField}>
-                <Text style={[styles.label, { color: colors.text }]}>Hora</Text>
-                <TextInput
-                  value={time}
-                  onChangeText={setTime}
-                  placeholder="09:00"
-                  placeholderTextColor={colors.textTertiary}
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.text,
-                      backgroundColor: colors.surface,
-                      borderColor: colors.border,
-                    },
-                  ]}
-                  keyboardType="numbers-and-punctuation"
-                />
-              </View>
-            </View>
+          <View style={styles.formField}>
+            <Text style={[styles.label, { color: colors.text }]}>Fecha *</Text>
+            <DateField value={date} onChange={setDate} />
+          </View>
+          <View style={styles.formField}>
+            <Text style={[styles.label, { color: colors.text }]}>Hora (opcional)</Text>
+            <TimeField value={time} onChange={setTime} />
           </View>
 
           {/* Location */}
