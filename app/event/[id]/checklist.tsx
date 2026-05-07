@@ -6,6 +6,7 @@ import {
   Pressable,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,6 +25,7 @@ import { useAppStore } from "@/store/app-store";
 import { ChecklistItemRow } from "@/components/ui/checklist-item-row";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { computeEventProgress, ChecklistItem } from "@/types";
+import { exportChecklistToPdf } from "@/lib/export-pdf";
 
 export default function ChecklistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,6 +34,7 @@ export default function ChecklistScreen() {
   const colors = Colors[isDark ? "dark" : "light"];
   const { state, updateChecklistItem, updateEvent } = useAppStore();
   const [collapsedCats, setCollapsedCats] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
 
   const event = state.events.find((e) => e.id === id);
 
@@ -75,6 +78,18 @@ export default function ChecklistScreen() {
 
   function handleItemNoteChange(categoryId: string, item: ChecklistItem) {
     updateChecklistItem(ev.id, categoryId, item);
+  }
+
+  async function handleExportPdf() {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await exportChecklistToPdf(ev);
+    } catch (err) {
+      Alert.alert("Error al exportar", "No se pudo generar el PDF. Inténtalo de nuevo.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   function handleMarkAllVerified() {
@@ -165,6 +180,18 @@ export default function ChecklistScreen() {
               </View>
             </View>
           </View>
+          <Pressable
+            onPress={handleExportPdf}
+            hitSlop={8}
+            style={styles.detailBtn}
+            disabled={exporting}
+          >
+            {exporting ? (
+              <ActivityIndicator size="small" color={colors.text} />
+            ) : (
+              <Ionicons name="share-outline" size={22} color={colors.text} />
+            )}
+          </Pressable>
           <Pressable
             onPress={() => router.push(`/event/${event.id}` as never)}
             hitSlop={8}
