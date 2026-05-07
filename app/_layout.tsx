@@ -12,19 +12,41 @@ import { Colors } from "@/constants/theme";
 import { SplashLoader } from "@/components/ui/splash-loader";
 import Toast from "react-native-toast-message";
 
+// Custom themes so the Stack container background matches the app palette.
+// Without this, React Navigation's default background (near-white / near-black)
+// flashes briefly during slide animations as the container is exposed.
+const AppLightTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: Colors.light.background,
+    card: Colors.light.surface,
+    border: Colors.light.border,
+  },
+};
+
+const AppDarkTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: Colors.dark.background,
+    card: Colors.dark.surface,
+    border: Colors.dark.border,
+  },
+};
+
 function RootNavigator() {
   const scheme = useColorScheme() ?? "light";
   const isDark = scheme === "dark";
   const colors = Colors[isDark ? "dark" : "light"];
   const { isHydrated } = useAppStore();
 
-  // Show loader while AsyncStorage is being read on first launch
   if (!isHydrated) {
     return <SplashLoader />;
   }
 
   return (
-    <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={isDark ? AppDarkTheme : AppLightTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
