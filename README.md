@@ -1,50 +1,138 @@
-# Welcome to your Expo app 👋
+# VisuaVerso
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> Gestión de set audiovisual en tu bolsillo.
 
-## Get started
+VisuaVerso es una aplicación móvil para equipos de producción audiovisual que necesitan organizar, verificar y documentar el equipamiento de cada rodaje. Crea eventos, asigna plantillas de chequeo por tipo de producción y exporta el estado del set como PDF.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## Características principales
 
-2. Start the app
+- **Eventos de producción** — crea y gestiona rodajes con fecha, horario, lugar, tipo de luz y etapa (preproducción / producción / postproducción).
+- **Lista de chequeo interactiva** — cada ítem puede marcarse como *verificado*, *pendiente* o *no aplica*, con notas opcionales por ítem.
+- **Barra de progreso en tiempo real** — visualiza el avance del set de un vistazo.
+- **Plantillas predefinidas** — cinco plantillas listas para usar:
+  - Entrevista en estudio
+  - Exterior día
+  - Exterior noche
+  - Evento en vivo
+  - Producción completa
+- **Plantillas personalizadas** — crea y edita tus propias plantillas de equipo.
+- **Calendario de eventos** — vista mensual con indicadores de progreso por día.
+- **Exportar a PDF** — genera y comparte un reporte completo del checklist con toda la info del evento, estadísticas de progreso y estado de cada ítem.
+- **Modo oscuro** — soportado automáticamente según las preferencias del sistema.
+- **100 % offline** — todos los datos se almacenan localmente en el dispositivo.
 
-   ```bash
-   npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## Stack tecnológico
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Capa | Tecnología |
+|---|---|
+| Framework | [Expo](https://expo.dev) ~54 / [React Native](https://reactnative.dev) 0.81 |
+| Navegación | [expo-router](https://expo.github.io/router) v6 (file-based routing) |
+| Estado | React Context + `useReducer` + AsyncStorage |
+| Estilos | StyleSheet nativo + NativeWind (Tailwind) |
+| Arquitectura RN | New Architecture (JSI / Fabric) habilitada |
+| Animaciones | react-native-reanimated + react-native-worklets |
+| PDF | expo-print + expo-sharing |
+| Lenguaje | TypeScript (modo strict) |
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## Estructura del proyecto
 
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+visuaverso/
+├── app/
+│   ├── (tabs)/
+│   │   ├── index.tsx          # Pantalla "Hoy" — eventos del día
+│   │   ├── calendar.tsx       # Vista de calendario
+│   │   └── templates.tsx      # Listado de plantillas
+│   ├── event/
+│   │   ├── [id].tsx           # Detalle de evento
+│   │   ├── [id]/
+│   │   │   ├── checklist.tsx  # Lista de chequeo interactiva
+│   │   │   └── edit.tsx       # Editar evento
+│   │   └── new.tsx            # Crear evento
+│   ├── template/
+│   │   ├── [id].tsx           # Detalle de plantilla
+│   │   ├── [id]/edit.tsx      # Editar plantilla
+│   │   └── new.tsx            # Crear plantilla
+│   └── onboarding.tsx
+├── components/ui/             # Componentes reutilizables
+├── constants/theme.ts         # Colores, tipografía, espaciado
+├── data/predefined-templates.ts
+├── hooks/
+├── lib/
+│   ├── date.ts
+│   └── export-pdf.ts          # Generación de PDF
+├── store/app-store.tsx        # Estado global
+└── types/index.ts             # Tipos de dominio
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## Requisitos previos
 
-To learn more about developing your project with Expo, look at the following resources:
+- [Node.js](https://nodejs.org) 18 o superior
+- [Expo CLI](https://docs.expo.dev/more/expo-cli/) (`npm install -g expo-cli`)
+- Para iOS: Xcode + simulador, o la app **Expo Go** en un iPhone
+- Para Android: Android Studio + emulador, o la app **Expo Go** en un Android
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
+## Instalación y ejecución
 
-Join our community of developers creating universal apps.
+```bash
+# Clonar el repositorio
+git clone https://github.com/tu-usuario/visuaverso.git
+cd visuaverso
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+# Instalar dependencias
+npm install
+
+# Iniciar el servidor de desarrollo
+npx expo start
+```
+
+Desde la terminal de Expo puedes abrir la app en:
+
+| Opción | Comando |
+|---|---|
+| Expo Go (QR) | Escanea el QR con la app Expo Go |
+| Android | `npm run android` |
+| iOS | `npm run ios` |
+| Web | `npm run web` |
+
+---
+
+## Scripts disponibles
+
+```bash
+npm run android       # Emulador Android
+npm run ios           # Simulador iOS
+npm run web           # Navegador web
+npm run lint          # ESLint vía expo lint
+npm run reset-project # Reinicia la carpeta app/ a estado inicial
+```
+
+---
+
+## Exportación a PDF
+
+Desde la pantalla de checklist de cualquier evento, pulsa el ícono de compartir (↑) en la esquina superior derecha. La app genera un PDF con:
+
+- Información completa del evento (nombre, fecha, lugar, tipo de rodaje, etapa)
+- Barra de progreso y estadísticas globales
+- Todas las categorías con el estado de cada ítem y sus notas
+- Notas generales del evento
+- Fecha de generación
+
+El PDF se puede guardar en Archivos, enviar por correo, WhatsApp o cualquier app instalada en el dispositivo.
+
+---
+
+## Licencia
+
+MIT
