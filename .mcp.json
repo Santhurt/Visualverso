@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "gluestack": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "/home/santhurt/tools/mcp/index.js"
+      ],
+      "env": {}
+    }
+  }
+}
